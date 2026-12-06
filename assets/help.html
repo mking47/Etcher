@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Etcher 使用说明</title>
+<style>
+ :root{--bg:#fafafa;--fg:#222;--head:#0D47A1;--card:#fff3e0;--code:#eceff1;--line:#0D47A1;--bad:#ffebee;--ok:#e8f5e9;--tbl:#888}
+ body{font-family:sans-serif;line-height:1.75;padding:16px 18px 60px;
+      color:var(--fg);background:var(--bg);font-size:15px}
+ h1{font-size:21px;border-bottom:2px solid var(--line);padding-bottom:8px;color:var(--head)}
+ h2{font-size:17px;margin-top:28px;color:var(--head);border-left:4px solid #42A5F5;padding-left:9px}
+ code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px}
+ .box{background:var(--card);border-left:4px solid #ff9800;padding:11px 13px;margin:14px 0;border-radius:5px}
+ .bad{background:var(--bad);border-left-color:#e53935}
+ .ok{background:var(--ok);border-left-color:#43a047}
+ ol,ul{padding-left:22px}
+ li{margin:7px 0}
+ .step{font-weight:bold;color:var(--head)}
+ table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}
+ th,td{border:1px solid var(--tbl);padding:6px 8px;text-align:left}
+ th{background:var(--code)}
+</style>
+</head>
+<body>
+
+<h1>Etcher · 使用说明</h1>
+<p>本应用把 <code>.img</code> / <code>.img.gz</code> 镜像原样写入 U 盘或 SD 卡，用于制作树莓派、香橙派、NanoPi R2S 等单板机的启动卡；也可以把 U 盘格式化后当普通存储用。界面全中文，无需联网。</p>
+
+<div class="box bad">
+<b>写入 / 格式化前必读</b><br>
+• 目标设备上的<b>全部数据会被彼底覆盖</b>，且无法恢复。<br>
+• 请确认选中的是 U 盘/SD 卡，<b>不是手机内部存储</b>。<br>
+• 操作过程中<b>不要拔卡、不要断电</b>。
+</div>
+
+<h2>一、前置条件</h2>
+<ul>
+<li><b>必须有 root</b>（Magisk / KernelSU / APatch）。首次点写入或格式化时，系统会弹出授权框，请选择「允许」并勾选「记住选择」。</li>
+<li>用 OTG 线或读卡器把 U 盘 / SD 卡接到手机。</li>
+<li>准备好镜像文件，放在手机里任意位置（下载目录即可）。</li>
+</ul>
+
+<h2>二、写入镜像</h2>
+<ol>
+<li><span class="step">① 选择镜像文件</span><br>点「选择镜像文件」，在文件选择器里找到你的 <code>.img</code> 或 <code>.img.gz</code>。<br>选中后自动读取；如果是 <code>.gz</code> 压缩包，会先自动解压，界面显示「镜像已就绪」和实际大小。</li>
+<li><span class="step">② 选择目标设备</span><br>点「刷新并选择目标设备」，会列出当前接在手机上的 U 盘 / SD 卡，显示<b>设备节点、容量、型号</b>三项信息，用来帮你确认。<br>核对容量和型号后再点选。</li>
+<li><span class="step">③ 开始写入</span><br>点「开始写入」，会再弹一次确认框，列出目标设备和镜像大小。<b>确认无误后</b>点「确认，开始写入」。<br>进度条按 8 MB 一块推进，同时显示百分比和已写入大小。</li>
+<li><span class="step">④ 校验（建议做）</span><br>写入完成后点「校验写入结果」，应用会分别计算源镜像和卡上数据的 MD5 并比对。显示「校验通过」即表示写入完整。</li>
+<li><span class="step">⑤ 拔卡使用</span><br>校验通过后，在系统里安全弹出该卡，再拔出装到设备上通电启动。</li>
+</ol>
+
+<h2>三、格式化 U 盘</h2>
+<p>想把 U 盘恢复成普通存储（清掉启动盘内容）时用这个功能。点「格式化目标设备」，先选文件系统，再二次确认。</p>
+<table>
+<tr><th>文件系统</th><th>适用场景</th><th>限制</th></tr>
+<tr><td>FAT32</td><td>兼容性最好：车机、电视、相机、老设备</td><td>单文件不能超过 4 GB</td></tr>
+<tr><td>exFAT</td><td>Windows / macOS / 大容量 U 盘</td><td>部分老设备不认</td></tr>
+<tr><td>ext4</td><td>Linux、OpenWrt 路由、软路由、NAS</td><td>Windows 需装工具才能读</td></tr>
+</table>
+<p>格式化流程：卸载已挂载分区 → 用 <code>sgdisk</code> 重建单个分区 → 用 <code>newfs_msdos</code> / <code>mkfs.exfat</code> / <code>mkfs.ext4</code> 建文件系统，卷标固定为 <code>ETCHER</code>。<br>完成后重新插拔一次，系统会自动挂载新分区。</p>
+<div class="box">
+<b>注意</b>：格式化会<b>重建分区表</b>，原来卡上的分区结构（比如树莓派的 boot + rootfs 两个分区）会一起消失。
+</div>
+
+<h2>四、深色模式</h2>
+<p>点「主题：…」按钮循环切换三种模式：</p>
+<ul>
+<li><b>跟随系统</b>（默认）：系统开深色就深色。</li>
+<li><b>浅色</b>：始终浅色背景。</li>
+<li><b>深色</b>：始终深色背景，夜间不刺眼。</li>
+</ul>
+<p>选择会记住，下次打开沿用；说明页也会跟着变深色。</p>
+
+<h2>五、界面元素说明</h2>
+<ul>
+<li><b>进度条</b>：0–100%，按块写入或格式化的累计进度。</li>
+<li><b>状态行</b>：当前在读取、写入、校验还是格式化，以及实时大小。</li>
+<li><b>运行日志</b>：每一步的命令结果，出错时看这里定位原因。</li>
+</ul>
+
+<h2>六、常见问题</h2>
+
+<p><b>Q：提示「未获得 root」？</b><br>
+APatch：超级用户 → + → 勾选本应用；KernelSU：超级用户 → 允许；Magisk：超级用户 → 允许。授权后点「重试检测」。</p>
+
+<p><b>Q：设备列表是空的？</b><br>
+• 拔插一次 U 盘/读卡器；<br>
+• 确认 OTG 已开启（部分手机需在设置里手动打开）；<br>
+• 换一根 OTG 线或换个读卡器试试。</p>
+
+<p><b>Q：写入到一半报错？</b><br>
+多半是 OTG 供电不稳或卡接触不良。重新插紧后从「③ 开始写入」重来即可，不必重新选镜像。</p>
+
+<p><b>Q：校验不一致怎么办？</b><br>
+说明写入过程中断过。重新执行一次完整写入，再校验。若反复不一致，考虑换卡（可能是假容量或坏块）。</p>
+
+<p><b>Q：格式化后电脑/设备认不出来？</b><br>
+重新插拔一次让系统重新读取分区表。若仍不认，检查是不是选了设备不支持的文件系统（例如车机只认 FAT32）。</p>
+
+<p><b>Q：写好的卡插到设备上不启动？</b><br>
+• 确认镜像架构与设备匹配（例如 NanoPi <b>R2S</b> 用 RK3328 镜像，R2C、R4S 不通用）；<br>
+• 若原镜像为 <code>.img.gz</code>，本应用已自动解压，无需手动处理；<br>
+• 部分设备需要把卡插入指定槽位或改启动跳线。</p>
+
+<div class="box ok">
+<b>关于本应用</b><br>
+这是对标 balenaEtcher 的安卓实现：Etcher 官方只有桌面版，没有安卓版。本应用走 Android 原生的块设备直写路径（<code>dd</code> 分块写入 + 刷盘 + MD5 校验），并额外提供 U 盘格式化与深色模式。
+</div>
+
+<div class="box">
+<b>免责声明</b><br>
+写入与格式化都会销毁目标设备全部数据。选错设备导致的损失由使用者自行承担，操作前请务必核对容量与型号。
+</div>
+
+</body>
+</html>
