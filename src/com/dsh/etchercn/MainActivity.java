@@ -188,7 +188,7 @@ public class MainActivity extends Activity {
         root.addView(bar, blp);
 
         tvStatus = new TextView(this);
-        tvStatus.setText("就绲");
+        tvStatus.setText("就绪");
         tvStatus.setTextSize(14);
         tvStatus.setPadding(0, dp(6), 0, dp(12));
         root.addView(tvStatus);
