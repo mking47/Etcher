@@ -520,7 +520,7 @@ public class MainActivity extends Activity {
         if (target == null) { toast("请先选择目标设备"); return; }
         if (!checkRoot(false)) { rootDialog(); return; }
         final String[] labels = {
-            "FAT32（兼容性最好，单文件≤ 4GB）",
+            "FAT32（兼容性最好，单文件≤4GB）",
             "exFAT（支持大文件，Windows/macOS 通用）",
             "ext4（Linux / OpenWrt 设备用）"
         };
